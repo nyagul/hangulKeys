@@ -100,4 +100,22 @@ class TouchCursorTest {
         assertEquals(true, t.expire(1450))
         assertEquals(State.IDLE, t.state)
     }
+
+    @Test fun verticalArrowsAreBlockedLonger() {
+        val t = cursor().apply { lockMs = 400; lockMsVertical = 1000 }
+        assertEquals(true, t.onArrowKey(0, vertical = true))      // 입력 전에는 통과
+        t.onKey(1000)
+        assertEquals(true, t.onArrowKey(1500))                    // 좌우는 0.4초 뒤 통과
+        assertEquals(false, t.onArrowKey(1600, vertical = true))  // 위아래는 아직 막힘
+        assertEquals(false, t.onArrowKey(2300, vertical = true))  // 막힌 쓸기가 잠금을 연장
+        assertEquals(true, t.onArrowKey(3400, vertical = true))
+    }
+
+    @Test fun verticalArrowsCanBeAlwaysBlocked() {
+        val t = cursor().apply { lockMsVertical = -1 }
+        assertEquals(false, t.onArrowKey(0, vertical = true))
+        assertEquals(true, t.onArrowKey(0))
+        t.lockEnabled = false
+        assertEquals(true, t.onArrowKey(10, vertical = true))
+    }
 }

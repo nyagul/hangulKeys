@@ -19,6 +19,7 @@
 
     <PreferenceCategory app:title="화면 키 줄" app:iconSpaceReserved="false">
         <SwitchPreferenceCompat app:key="show_bar" app:title="화면 키 줄 표시" app:summary="한영, 쉬프트, 기호 키와 고른 키들을 화면 아래 한 줄에 둡니다. 터치 잠금 상태는 한영 키의 작은 점으로 표시합니다." app:defaultValue="true" app:iconSpaceReserved="false" />
+        <SeekBarPreference app:key="bar_height" app:title="키 줄 높이 (%)" app:summary="80%에서 120%까지 조절합니다. 숫자 키패드와 이모지 판에도 적용됩니다." app:min="80" android:max="120" app:seekBarIncrement="5" app:showSeekBarValue="true" app:defaultValue="100" app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat app:key="num_pad" app:title="숫자 입력란에서 숫자 키패드 표시" app:defaultValue="true" app:iconSpaceReserved="false" />
         <MultiSelectListPreference app:key="bar_keys" app:title="키 줄에 둘 키" app:summary="이모지 키와 문장 부호 중에서 고릅니다. 한영, 쉬프트, 기호 키는 항상 표시됩니다." app:entries="@array/bar_key_labels" app:entryValues="@array/bar_key_values" app:defaultValue="@array/bar_key_defaults" app:iconSpaceReserved="false" />
     </PreferenceCategory>
@@ -26,7 +27,8 @@
     <PreferenceCategory app:title="터치 키보드" app:iconSpaceReserved="false">
         <SwitchPreferenceCompat app:key="touch_cursor" app:title="쓸어서 커서 이동" app:summary="키보드 표면을 좌우로 쓸어 커서를 옮깁니다. 터치를 지원하는 키보드에서만 동작합니다." app:defaultValue="true" app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat app:key="touch_lock" app:title="키 입력 중 터치 잠금" app:summary="키를 누른 뒤에는 쓸기를 무시해 커서가 튀지 않게 합니다." app:defaultValue="true" app:iconSpaceReserved="false" />
-        <ListPreference app:key="lock_ms" app:title="잠금 시간" app:summary="키를 누른 뒤 이 시간 동안 쓸기를 무시합니다." app:entries="@array/lock_ms_labels" app:entryValues="@array/lock_ms_values" app:defaultValue="400" app:iconSpaceReserved="false" />
+        <ListPreference app:key="lock_ms" app:title="좌우 쓸기 잠금 시간" app:summary="키를 누른 뒤 이 시간 동안 좌우 쓸기를 무시합니다." app:entries="@array/lock_ms_labels" app:entryValues="@array/lock_ms_values" app:defaultValue="400" app:iconSpaceReserved="false" />
+        <ListPreference app:key="lock_ms_vertical" app:title="위아래 쓸기 잠금 시간" app:summary="위아래 쓸기는 커서를 다른 줄이나 맨 앞·맨 뒤로 보내므로 따로 더 길게 막습니다." app:entries="@array/lock_ms_vertical_labels" app:entryValues="@array/lock_ms_vertical_values" app:defaultValue="1000" app:iconSpaceReserved="false" />
         <ListPreference app:key="unlock_mode" app:title="잠금 해제 조건" app:entries="@array/unlock_labels" app:entryValues="@array/unlock_values" app:defaultValue="retouch" app:useSimpleSummaryProvider="true" app:iconSpaceReserved="false" />
         <ListPreference app:key="cursor_speed" app:title="커서 이동 감도" app:summary="터치 좌표를 직접 보내는 기기에서만 적용됩니다." app:entries="@array/speed_labels" app:entryValues="@array/speed_values" app:defaultValue="mid" app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat app:key="touch_debug" app:title="터치 이벤트 기록" app:summary="기기별 조정을 위해 키보드 터치 이벤트를 logcat에 남깁니다." app:defaultValue="false" app:iconSpaceReserved="false" />

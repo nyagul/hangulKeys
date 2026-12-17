@@ -17,6 +17,9 @@ class Prefs(context: Context) {
     val autoCap: Boolean get() = sp.getBoolean("auto_cap", true)
 
     val showBar: Boolean get() = sp.getBoolean("show_bar", true)
+    /** 화면 키 줄 높이(%). 범위를 벗어난 값은 잘라낸다. */
+    val barHeightPercent: Int
+        get() = sp.getInt("bar_height", 100).coerceIn(KeyBar.MIN_HEIGHT_PERCENT, KeyBar.MAX_HEIGHT_PERCENT)
     val numPad: Boolean get() = sp.getBoolean("num_pad", true)
     /** 화면 키 줄에 둘 키. 고른 것만 정해진 순서대로 돌려준다. */
     val barKeys: List<String>
@@ -25,9 +28,15 @@ class Prefs(context: Context) {
             return KeyBar.ALL_EXTRA_KEYS.filter { it in chosen }
         }
 
+    /** 최근에 쓴 이모지. 가장 최근 것이 앞에 온다. */
+    var recentEmojis: List<String>
+        get() = (sp.getString("recent_emojis", "") ?: "").split(' ').filter { it.isNotEmpty() }
+        set(value) = sp.edit().putString("recent_emojis", value.joinToString(" ")).apply()
+
     val touchCursor: Boolean get() = sp.getBoolean("touch_cursor", true)
     val touchLock: Boolean get() = sp.getBoolean("touch_lock", true)
     val lockMs: Long get() = sp.getString("lock_ms", "400")?.toLongOrNull() ?: 400L
+    val lockMsVertical: Long get() = sp.getString("lock_ms_vertical", "1000")?.toLongOrNull() ?: 1000L
     val unlockByTime: Boolean get() = sp.getString("unlock_mode", "retouch") == "time"
     /** 키보드 폭 전체를 쓸었을 때 커서가 움직이는 칸 수. */
     val stepsPerWidth: Int

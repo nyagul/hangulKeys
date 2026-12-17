@@ -34,6 +34,11 @@ class HangulKeysService : InputMethodService(), KeyBar.Host {
     private var passwordMode = false
     private var spaceDown = false
     private var spaceLongHandled = false
+    private var barSignature: String? = null
+    // 이모지 검색어. 물리 키 입력을 앱 대신 여기로 받는다.
+    private val searchAutomaton = HangulAutomaton()
+    private val searchInput = DanmoeumInput(searchAutomaton)
+    private val searchText = StringBuilder()
     private val swallowedArrows = HashSet<Int>()
     private val handler = Handler(Looper.getMainLooper())
     private val expireTouch = Runnable { if (touch.expire(SystemClock.uptimeMillis())) refreshBar() }
@@ -48,6 +53,7 @@ class HangulKeysService : InputMethodService(), KeyBar.Host {
     override fun onCreateInputView(): View {
         val b = KeyBar(this, this)
         bar = b
+        barSignature = null
         b.setField(numberMode && prefs.numPad, phoneField)
         refreshBar()
         return b.root
@@ -104,14 +110,19 @@ class HangulKeysService : InputMethodService(), KeyBar.Host {
             danmoeum.breakSequence()
             currentInputConnection?.finishComposingText()
         }
+        // 커서가 문장 첫머리로 가거나 벗어나면 자동 대문자 표시가 바뀐다.
+        if (!korean || passwordMode) refreshBar()
     }
 
     private fun applyPrefs() {
         danmoeum.enabled = prefs.danmoeum
         danmoeum.doubleTapMs = prefs.doubleTapMs
+        searchInput.enabled = danmoeum.enabled
+        searchInput.doubleTapMs = danmoeum.doubleTapMs
         touch.lockEnabled = prefs.touchLock
         touch.unlock = if (prefs.unlockByTime) TouchCursor.Unlock.TIME else TouchCursor.Unlock.RETOUCH
         touch.lockMs = prefs.lockMs
+        touch.lockMsVertical = prefs.lockMsVertical
     }
 
     private fun refreshBar() {
@@ -122,7 +133,27 @@ class HangulKeysService : InputMethodService(), KeyBar.Host {
             touch.state == TouchCursor.State.CURSOR -> KeyBar.DOT_CURSOR
             else -> KeyBar.DOT_NONE
         }
-        b.update(korean && !passwordMode, shift, dot, prefs.barKeys)
+        val useKorean = korean && !passwordMode
+        val mark = when {
+            shift == 2 -> KeyBar.SHIFT_LOCK
+            shift == 1 || (!useKorean && autoCapPending()) -> KeyBar.SHIFT_ONCE
+            else -> KeyBar.SHIFT_OFF
+        }
+        val keys = prefs.barKeys
+        val height = prefs.barHeightPercent
+        val signature = "$useKorean/$mark/$dot/$keys/$height"
+        if (signature == barSignature) return
+        barSignature = signature
+        b.update(useKorean, mark, dot, keys, height)
+    }
+
+    /** 영문 모드에서 다음 글자가 자동으로 대문자가 될 자리인지. */
+    private fun autoCapPending(): Boolean {
+        if (!prefs.autoCap || passwordMode || numberMode) return false
+        val info = currentInputEditorInfo ?: return false
+        if (info.inputType == InputType.TYPE_NULL) return false
+        val ic = currentInputConnection ?: return false
+        return ic.getCursorCapsMode(info.inputType) != 0
     }
 
     // ---- 물리 키 ----
@@ -134,6 +165,10 @@ class HangulKeysService : InputMethodService(), KeyBar.Host {
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (!editing()) return super.onKeyDown(keyCode, event)
+        if (bar?.searching == true) {
+            val handled = onSearchKey(keyCode, event)
+            if (handled != null) return handled
+        }
         if (event.isCtrlPressed || event.isAltPressed || event.isMetaPressed) {
             finishComposing()
             return super.onKeyDown(keyCode, event)
@@ -309,6 +344,76 @@ class HangulKeysService : InputMethodService(), KeyBar.Host {
         if (automaton.backspace()) updateComposing("") else sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
     }
 
+    override fun onBarEmoji(emoji: String) {
+        onBarText(emoji)
+        prefs.recentEmojis = (listOf(emoji) + prefs.recentEmojis.filter { it != emoji }).take(MAX_RECENT_EMOJIS)
+    }
+
+    override fun recentEmojis(): List<String> = prefs.recentEmojis
+
+    override fun onBarSearchChanged(active: Boolean) {
+        searchText.setLength(0)
+        searchAutomaton.reset()
+        searchInput.breakSequence()
+        if (active) finishComposing()
+    }
+
+    /** 이모지 검색 중의 물리 키 처리. 검색과 무관한 키면 null을 돌려 평소대로 처리하게 한다. */
+    private fun onSearchKey(keyCode: Int, event: KeyEvent): Boolean? {
+        val b = bar ?: return null
+        when {
+            keyCode in KeyEvent.KEYCODE_A..KeyEvent.KEYCODE_Z -> {
+                if (event.repeatCount > 0) return true
+                val key = 'a' + (keyCode - KeyEvent.KEYCODE_A)
+                val shiftKey = shift > 0 || event.isShiftPressed
+                if (korean) {
+                    searchText.append(searchInput.input(Layouts.jamo(key, shiftKey), event.eventTime))
+                } else {
+                    searchText.append(searchAutomaton.flush()).append(key)
+                    searchInput.breakSequence()
+                }
+                if (shift == 1) {
+                    shift = 0
+                    refreshBar()
+                }
+            }
+            keyCode == KeyEvent.KEYCODE_SPACE -> {
+                if (event.repeatCount > 0) return true
+                searchInput.breakSequence()
+                searchText.append(searchAutomaton.flush()).append(' ')
+            }
+            keyCode == KeyEvent.KEYCODE_DEL -> {
+                searchInput.breakSequence()
+                if (!searchAutomaton.backspace()) {
+                    if (searchText.isEmpty()) {
+                        b.stopSearch()
+                        return true
+                    }
+                    searchText.setLength(searchText.offsetByCodePoints(searchText.length, -1))
+                }
+            }
+            keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER -> {
+                if (event.repeatCount == 0) b.firstResult()?.let { onBarEmoji(it) }
+                return true
+            }
+            keyCode == KeyEvent.KEYCODE_ESCAPE || keyCode == KeyEvent.KEYCODE_BACK -> {
+                b.stopSearch()
+                return true
+            }
+            isTouchArrow(keyCode, event) -> {
+                swallowedArrows.add(keyCode)
+                return true
+            }
+            KeyEvent.isModifierKey(keyCode) -> return null
+            else -> {
+                b.stopSearch()
+                return null
+            }
+        }
+        b.setQuery(searchText.toString() + searchAutomaton.composing())
+        return true
+    }
+
     override fun onBarFeedback(view: View) {
         if (prefs.vibrate) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         if (prefs.sound) (getSystemService(AUDIO_SERVICE) as AudioManager).playSoundEffect(AudioManager.FX_KEYPRESS_STANDARD)
@@ -331,17 +436,20 @@ class HangulKeysService : InputMethodService(), KeyBar.Host {
 
     /** 키보드 표면 쓸기를 방향키로 바꿔 보내는 기기(Q25의 touch_kbd 등)에서 온 방향키인지. */
     private fun isTouchArrow(keyCode: Int, event: KeyEvent): Boolean {
-        if (keyCode != KeyEvent.KEYCODE_DPAD_LEFT && keyCode != KeyEvent.KEYCODE_DPAD_RIGHT &&
-            keyCode != KeyEvent.KEYCODE_DPAD_UP && keyCode != KeyEvent.KEYCODE_DPAD_DOWN
-        ) return false
+        if (keyCode != KeyEvent.KEYCODE_DPAD_LEFT && keyCode != KeyEvent.KEYCODE_DPAD_RIGHT && !isVerticalArrow(keyCode)) return false
         val device = event.device ?: return false
         return device.name == "touch_kbd" || device.supportsSource(InputDevice.SOURCE_TOUCHPAD)
     }
 
+    /** 위아래 쓸기. 한 줄 입력란에서는 커서를 맨 앞·맨 뒤로 보내므로 좌우보다 오래 막는다. */
+    private fun isVerticalArrow(keyCode: Int): Boolean =
+        keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN ||
+            keyCode == KeyEvent.KEYCODE_MOVE_HOME || keyCode == KeyEvent.KEYCODE_MOVE_END
+
     private fun onTouchArrow(keyCode: Int, event: KeyEvent): Boolean {
         if (prefs.touchDebug) Log.d(TAG, "touch arrow key=$keyCode state=${touch.state}")
         val before = touch.state
-        val allowed = prefs.touchCursor && (!prefs.touchLock || touch.onArrowKey(event.eventTime))
+        val allowed = prefs.touchCursor && (!prefs.touchLock || touch.onArrowKey(event.eventTime, isVerticalArrow(keyCode)))
         if (touch.state != before) refreshBar()
         scheduleExpire()
         if (!allowed) {
@@ -392,5 +500,6 @@ class HangulKeysService : InputMethodService(), KeyBar.Host {
         const val TAG = "HangulKeys"
         const val DEFAULT_TOUCH_WIDTH = 1000f
         const val EXPIRE_MARGIN_MS = 50L
+        const val MAX_RECENT_EMOJIS = 24
     }
 }

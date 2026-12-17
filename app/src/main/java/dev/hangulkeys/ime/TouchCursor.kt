@@ -21,6 +21,8 @@ class TouchCursor {
     var lockEnabled = true
     var unlock = Unlock.RETOUCH
     var lockMs = 300L
+    /** 위아래 쓸기(줄 이동, 한 줄 입력란에서는 맨 앞·맨 뒤 이동)의 잠금 시간. 음수면 항상 막는다. */
+    var lockMsVertical = 1000L
 
     private var down = false
     private var liftNeeded = false
@@ -30,12 +32,14 @@ class TouchCursor {
     private var armed = false
     private var scrollAcc = 0f
     private var lastActivity = 0L
+    private var typed = false
 
     fun onKey(now: Long) {
         if (!lockEnabled) return
         state = State.LOCKED
         keyTime = now
         lastActivity = now
+        typed = true
         liftNeeded = down
         acc = 0f
         scrollAcc = 0f
@@ -106,12 +110,17 @@ class TouchCursor {
      * 키 입력 뒤 [lockMs] 동안은 막는다. RETOUCH에서는 막힌 방향키가 잠금을 연장하므로,
      * 이어지는 쓸기는 한 번 멈췄다 다시 시작해야 통과한다.
      */
-    fun onArrowKey(now: Long): Boolean {
-        if (state == State.LOCKED) {
-            val since = now - (if (unlock == Unlock.RETOUCH) lastActivity else keyTime)
-            if (since < lockMs) {
-                lastActivity = now
-                return false
+    fun onArrowKey(now: Long, vertical: Boolean = false): Boolean {
+        if (lockEnabled) {
+            if (vertical && lockMsVertical < 0) return false
+            // 위아래는 상태와 상관없이 마지막 키 입력(또는 막힌 쓸기)부터 따로 잰다.
+            val limit = if (vertical) lockMsVertical else lockMs
+            if (typed && (vertical || state == State.LOCKED)) {
+                val since = now - (if (unlock == Unlock.RETOUCH) lastActivity else keyTime)
+                if (since < limit) {
+                    lastActivity = now
+                    return false
+                }
             }
         }
         state = State.CURSOR
