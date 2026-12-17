@@ -1,0 +1,43 @@
+package dev.hangulkeys.ime
+
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.preference.PreferenceManager
+
+/** 설정 값 읽기. 키 이름은 res/xml/prefs.xml 과 같아야 한다. */
+class Prefs(context: Context) {
+    private val sp: SharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
+
+    val danmoeum: Boolean get() = sp.getString("layout", "dubeolsik") == "danmoeum"
+    val doubleTapMs: Long get() = sp.getString("double_tap_ms", "400")?.toLongOrNull() ?: 400L
+    val longPressDouble: Boolean get() = sp.getBoolean("longpress_double", false)
+    val shiftLock: Boolean get() = sp.getBoolean("shift_lock", true)
+    val spaceLongLang: Boolean get() = sp.getBoolean("space_long_lang", true)
+    val doubleSpacePeriod: Boolean get() = sp.getBoolean("double_space_period", true)
+    val autoCap: Boolean get() = sp.getBoolean("auto_cap", true)
+
+    val showBar: Boolean get() = sp.getBoolean("show_bar", true)
+    val numPad: Boolean get() = sp.getBoolean("num_pad", true)
+    /** 화면 키 줄에 둘 키. 고른 것만 정해진 순서대로 돌려준다. */
+    val barKeys: List<String>
+        get() {
+            val chosen = sp.getStringSet("bar_keys", null) ?: return KeyBar.DEFAULT_EXTRA_KEYS
+            return KeyBar.ALL_EXTRA_KEYS.filter { it in chosen }
+        }
+
+    val touchCursor: Boolean get() = sp.getBoolean("touch_cursor", true)
+    val touchLock: Boolean get() = sp.getBoolean("touch_lock", true)
+    val lockMs: Long get() = sp.getString("lock_ms", "400")?.toLongOrNull() ?: 400L
+    val unlockByTime: Boolean get() = sp.getString("unlock_mode", "retouch") == "time"
+    /** 키보드 폭 전체를 쓸었을 때 커서가 움직이는 칸 수. */
+    val stepsPerWidth: Int
+        get() = when (sp.getString("cursor_speed", "mid")) {
+            "low" -> 10
+            "high" -> 24
+            else -> 16
+        }
+    val touchDebug: Boolean get() = sp.getBoolean("touch_debug", false)
+
+    val sound: Boolean get() = sp.getBoolean("sound", false)
+    val vibrate: Boolean get() = sp.getBoolean("vibrate", true)
+}

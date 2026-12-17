@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">한글키</string>
+    <string name="settings_title">한글키 설정</string>
+    <string name="subtype_korean">한국어 (물리 키보드)</string>
+
+    <string-array name="bar_key_labels">
+        <item>이모지 키</item>
+        <item>, 쉼표</item>
+        <item>. 마침표</item>
+        <item>\? 물음표</item>
+        <item>! 느낌표</item>
+        <item>\@ 골뱅이</item>
+        <item>~ 물결표</item>
+        <item>- 붙임표</item>
+        <item>\' 작은따옴표</item>
+        <item>\" 큰따옴표</item>
+        <item>: 쌍점</item>
+        <item>/ 빗금</item>
+    </string-array>
+    <string-array name="bar_key_values">
+        <item>emoji</item>
+        <item>,</item>
+        <item>.</item>
+        <item>\?</item>
+        <item>!</item>
+        <item>\@</item>
+        <item>~</item>
+        <item>-</item>
+        <item>\'</item>
+        <item>\"</item>
+        <item>:</item>
+        <item>/</item>
+    </string-array>
+    <string-array name="bar_key_defaults">
+        <item>emoji</item>
+        <item>,</item>
+        <item>.</item>
+        <item>\?</item>
+        <item>!</item>
+        <item>\@</item>
+    </string-array>
+    <string-array name="layout_labels">
+        <item>두벌식</item>
+        <item>단모음 (같은 키를 두 번 눌러 쌍자음, ㅑㅕㅛㅠㅒㅖ)</item>
+    </string-array>
+    <string-array name="layout_values">
+        <item>dubeolsik</item>
+        <item>danmoeum</item>
+    </string-array>
+    <string-array name="double_tap_labels">
+        <item>빠르게 (0.25초)</item>
+        <item>보통 (0.4초)</item>
+        <item>느리게 (0.6초)</item>
+    </string-array>
+    <string-array name="double_tap_values">
+        <item>250</item>
+        <item>400</item>
+        <item>600</item>
+    </string-array>
+    <string-array name="unlock_labels">
+        <item>쓸기를 멈췄다 다시 시작할 때</item>
+        <item>키 입력 뒤 잠금 시간이 지나면</item>
+    </string-array>
+    <string-array name="unlock_values">
+        <item>retouch</item>
+        <item>time</item>
+    </string-array>
+    <string-array name="lock_ms_labels">
+        <item>짧게 (0.2초)</item>
+        <item>보통 (0.4초)</item>
+        <item>길게 (0.6초)</item>
+        <item>아주 길게 (1초)</item>
+    </string-array>
+    <string-array name="lock_ms_values">
+        <item>200</item>
+        <item>400</item>
+        <item>600</item>
+        <item>1000</item>
+    </string-array>
+    <string-array name="speed_labels">
+        <item>낮음</item>
+        <item>보통</item>
+        <item>높음</item>
+    </string-array>
+    <string-array name="speed_values">
+        <item>low</item>
+        <item>mid</item>
+        <item>high</item>
+    </string-array>
+</resources>

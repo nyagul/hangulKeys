@@ -1,2 +1,39 @@
-# hangulKeys
-OSD Screen support for the P26, Blackberry Passport Android system.
+# 한글키 (HangulKeys)
+
+물리 키보드가 달린 Android 폰을 위한 한글 입력기입니다. 글자는 물리 키로 입력하고, 화면에는 한 줄짜리 키 줄만 띄웁니다.
+
+## 기능
+
+- **한글 입력**: 두벌식, 단모음(같은 키를 두 번 눌러 쌍자음과 ㅑㅕㅛㅠㅒㅖ 입력)
+- **화면 키 줄**: 한영 전환, 쉬프트(두 번 눌러 고정), 숫자·기호 3쪽, 이모지, 문장 부호
+- **숫자 키패드**: 숫자·전화번호 입력란에서 자동으로 표시
+- **한영 전환**: 화면 키, 스페이스 길게 누르기, Shift+스페이스, 한/영 키
+- **터치 키보드**: 키보드 표면을 쓸어 커서 이동. 키를 누르면 터치를 잠그고, 손을 뗐다 다시 대면 커서 이동 모드가 됩니다.
+
+## 빌드
+
+Android Studio에서 이 폴더를 열고 Gradle 동기화가 끝나면 `app`을 실행합니다.
+
+단위 테스트는 Android Studio의 Gradle 창에서 `app > verification > testDebugUnitTest`로 실행합니다.
+
+## 기기에서 켜기
+
+1. 앱을 열고 **입력기 켜기**를 눌러 시스템 설정에서 한글키를 켭니다.
+2. **입력기 선택**을 눌러 한글키로 바꿉니다.
+
+## 구조
+
+| 파일 | 역할 |
+|---|---|
+| `hangul/HangulAutomaton.kt` | 한글 조합기 (Android 비의존) |
+| `hangul/DanmoeumInput.kt` | 단모음 자판의 연타 규칙 |
+| `hangul/Layouts.kt` | QWERTY 키와 자모의 대응 |
+| `TouchCursor.kt` | 터치 잠금·커서 이동 상태 기계 (Android 비의존) |
+| `HangulKeysService.kt` | 입력기 본체: 물리 키 처리, 조합 표시, 터치 이벤트 |
+| `KeyBar.kt` | 화면 키 줄, 기호 줄, 이모지 판, 숫자 키패드 |
+| `SettingsActivity.kt`, `res/xml/prefs.xml` | 설정 화면 |
+
+## 알려진 한계
+
+- 터치 커서 이동은 키보드 터치를 **터치패드 이벤트**로 보고하는 기기에서만 동작합니다. 기기마다 보고 방식이 달라 실제 기기에서 조정이 필요합니다. 설정의 **터치 이벤트 기록**을 켜면 `adb logcat -s HangulKeys`로 이벤트를 볼 수 있습니다.
+- 단모음 자판에서 "국가"처럼 같은 자음이 이어지는 낱말은 두 번째 자음을 연타 인식 시간보다 늦게 눌러야 합니다.

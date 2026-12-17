@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory app:title="시작하기" app:iconSpaceReserved="false">
+        <Preference app:key="enable_ime" app:title="입력기 켜기" app:summary="시스템 설정에서 한글키를 사용하도록 켭니다." app:iconSpaceReserved="false" />
+        <Preference app:key="pick_ime" app:title="입력기 선택" app:summary="지금 쓰는 입력기를 한글키로 바꿉니다." app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="입력" app:iconSpaceReserved="false">
+        <ListPreference app:key="layout" app:title="한글 자판" app:entries="@array/layout_labels" app:entryValues="@array/layout_values" app:defaultValue="dubeolsik" app:useSimpleSummaryProvider="true" app:iconSpaceReserved="false" />
+        <ListPreference app:key="double_tap_ms" app:title="단모음 연타 인식 시간" app:summary="같은 자음 키를 이 시간 안에 두 번 누르면 쌍자음이 됩니다." app:entries="@array/double_tap_labels" app:entryValues="@array/double_tap_values" app:defaultValue="400" app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat app:key="longpress_double" app:title="길게 눌러 쌍자음·대문자" app:summary="글자 키를 길게 누르면 쌍자음이나 대문자로 바뀝니다." app:defaultValue="false" app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat app:key="shift_lock" app:title="쉬프트 두 번 눌러 고정" app:summary="고정하면 다시 누를 때까지 쌍자음과 대문자가 계속 입력됩니다." app:defaultValue="true" app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat app:key="space_long_lang" app:title="스페이스 길게 눌러 한영 전환" app:summary="켜면 스페이스는 키를 뗄 때 입력됩니다." app:defaultValue="true" app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat app:key="double_space_period" app:title="스페이스 두 번으로 마침표" app:defaultValue="true" app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat app:key="auto_cap" app:title="영문 문장 첫 글자 대문자" app:defaultValue="true" app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="화면 키 줄" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat app:key="show_bar" app:title="화면 키 줄 표시" app:summary="한영, 쉬프트, 기호 키와 고른 키들을 화면 아래 한 줄에 둡니다. 터치 잠금 상태는 한영 키의 작은 점으로 표시합니다." app:defaultValue="true" app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat app:key="num_pad" app:title="숫자 입력란에서 숫자 키패드 표시" app:defaultValue="true" app:iconSpaceReserved="false" />
+        <MultiSelectListPreference app:key="bar_keys" app:title="키 줄에 둘 키" app:summary="이모지 키와 문장 부호 중에서 고릅니다. 한영, 쉬프트, 기호 키는 항상 표시됩니다." app:entries="@array/bar_key_labels" app:entryValues="@array/bar_key_values" app:defaultValue="@array/bar_key_defaults" app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="터치 키보드" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat app:key="touch_cursor" app:title="쓸어서 커서 이동" app:summary="키보드 표면을 좌우로 쓸어 커서를 옮깁니다. 터치를 지원하는 키보드에서만 동작합니다." app:defaultValue="true" app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat app:key="touch_lock" app:title="키 입력 중 터치 잠금" app:summary="키를 누른 뒤에는 쓸기를 무시해 커서가 튀지 않게 합니다." app:defaultValue="true" app:iconSpaceReserved="false" />
+        <ListPreference app:key="lock_ms" app:title="잠금 시간" app:summary="키를 누른 뒤 이 시간 동안 쓸기를 무시합니다." app:entries="@array/lock_ms_labels" app:entryValues="@array/lock_ms_values" app:defaultValue="400" app:iconSpaceReserved="false" />
+        <ListPreference app:key="unlock_mode" app:title="잠금 해제 조건" app:entries="@array/unlock_labels" app:entryValues="@array/unlock_values" app:defaultValue="retouch" app:useSimpleSummaryProvider="true" app:iconSpaceReserved="false" />
+        <ListPreference app:key="cursor_speed" app:title="커서 이동 감도" app:summary="터치 좌표를 직접 보내는 기기에서만 적용됩니다." app:entries="@array/speed_labels" app:entryValues="@array/speed_values" app:defaultValue="mid" app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat app:key="touch_debug" app:title="터치 이벤트 기록" app:summary="기기별 조정을 위해 키보드 터치 이벤트를 logcat에 남깁니다." app:defaultValue="false" app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="피드백" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat app:key="sound" app:title="키 소리" app:defaultValue="false" app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat app:key="vibrate" app:title="진동" app:defaultValue="true" app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+</PreferenceScreen>
