@@ -34,7 +34,12 @@ class KeyBar(private val context: Context, private val host: Host) {
         setBackgroundColor(COLOR_BG)
     }
     private val emojiPanel = GridLayout(context).apply { columnCount = 8 }
-    private val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+    private val row = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        // 글자 크기가 다른 키들이 글자 밑선에 맞춰 위아래로 어긋나지 않게 한다.
+        isBaselineAligned = false
+        gravity = Gravity.CENTER_VERTICAL
+    }
     private val numPad = GridLayout(context).apply { columnCount = 3 }
 
     private var korean = true
@@ -105,7 +110,7 @@ class KeyBar(private val context: Context, private val host: Host) {
         for (k in extraKeys) {
             if (k == KEY_EMOJI) {
                 row.addView(
-                    key("☺", if (emojiOpen) COLOR_ACCENT else COLOR_KEY, if (emojiOpen) COLOR_ON_ACCENT else COLOR_TEXT, 22f) {
+                    key("☺\uFE0E", if (emojiOpen) COLOR_ACCENT else COLOR_KEY, if (emojiOpen) COLOR_ON_ACCENT else COLOR_TEXT, 22f) {
                         emojiOpen = !emojiOpen
                         rebuild()
                     },
@@ -140,11 +145,10 @@ class KeyBar(private val context: Context, private val host: Host) {
         row.addView(key("$symPage/${SYMBOL_PAGES.size}", COLOR_ACCENT, COLOR_ON_ACCENT, 14f) {
             symPage = (symPage + 1) % (SYMBOL_PAGES.size + 1)
             rebuild()
-        }, fixed())
+        }, flexible())
         for (c in SYMBOL_PAGES[symPage - 1]) {
             val s = c.toString()
-            val lp = LinearLayout.LayoutParams(0, dp(KEY_HEIGHT), 1f).apply { marginEnd = dp(3) }
-            row.addView(key(s, COLOR_KEY, COLOR_TEXT, 19f) { host.onBarText(s) }, lp)
+            row.addView(key(s, COLOR_KEY, COLOR_TEXT, 19f) { host.onBarText(s) }, flexible())
         }
     }
 
@@ -161,6 +165,8 @@ class KeyBar(private val context: Context, private val host: Host) {
         TextView(context).apply {
             text = label
             gravity = Gravity.CENTER
+            includeFontPadding = false
+            maxLines = 1
             setTextColor(fg)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
             background = GradientDrawable().apply {
@@ -173,9 +179,6 @@ class KeyBar(private val context: Context, private val host: Host) {
                 onClick()
             }
         }
-
-    private fun fixed(): LinearLayout.LayoutParams =
-        LinearLayout.LayoutParams(dp(44), dp(KEY_HEIGHT)).apply { marginEnd = dp(4) }
 
     private fun flexible(): LinearLayout.LayoutParams =
         LinearLayout.LayoutParams(0, dp(KEY_HEIGHT), 1f).apply {
