@@ -141,10 +141,11 @@ class HangulKeysService : InputMethodService(), KeyBar.Host {
         }
         val keys = prefs.barKeys
         val height = prefs.barHeightPercent
-        val signature = "$useKorean/$mark/$dot/$keys/$height"
+        val rows = prefs.emojiRows
+        val signature = "$useKorean/$mark/$dot/$keys/$height/$rows"
         if (signature == barSignature) return
         barSignature = signature
-        b.update(useKorean, mark, dot, keys, height)
+        b.update(useKorean, mark, dot, keys, height, rows)
     }
 
     /** 영문 모드에서 다음 글자가 자동으로 대문자가 될 자리인지. */

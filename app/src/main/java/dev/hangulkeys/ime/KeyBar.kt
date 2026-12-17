@@ -77,6 +77,7 @@ class KeyBar(private val context: Context, private val host: Host) {
     private var touchDot = DOT_NONE
     private var extraKeys: List<String> = DEFAULT_EXTRA_KEYS
     private var heightPercent = 100
+    private var emojiRows = DEFAULT_EMOJI_ROWS
     private var numberMode = false
     private var phoneField = false
     private var symPage = 0
@@ -108,10 +109,12 @@ class KeyBar(private val context: Context, private val host: Host) {
     }
 
     /** [shift]는 SHIFT_OFF, SHIFT_ONCE(한 글자 또는 자동 대문자), SHIFT_LOCK. [touchDot]은 DOT_NONE, DOT_LOCK, DOT_CURSOR 중 하나. [extraKeys]는 "emoji" 또는 입력할 문자. */
-    fun update(korean: Boolean, shift: Int, touchDot: Int, extraKeys: List<String>, heightPercent: Int) {
+    fun update(korean: Boolean, shift: Int, touchDot: Int, extraKeys: List<String>, heightPercent: Int, emojiRows: Int) {
         val pct = heightPercent.coerceIn(MIN_HEIGHT_PERCENT, MAX_HEIGHT_PERCENT)
-        if (pct != this.heightPercent) {
+        val rows = emojiRows.coerceIn(MIN_EMOJI_ROWS, MAX_EMOJI_ROWS)
+        if (pct != this.heightPercent || rows != this.emojiRows) {
             this.heightPercent = pct
+            this.emojiRows = rows
             buildEmojiPanel()
         }
         this.korean = korean
@@ -210,7 +213,7 @@ class KeyBar(private val context: Context, private val host: Host) {
             val fill = (EMOJI_COLUMNS - list.size % EMOJI_COLUMNS) % EMOJI_COLUMNS
             repeat(fill) { emojiGrid.addView(View(context), gridParams(scaled(44), 0)) }
         }
-        emojiScroll.layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, dp(scaled(44)) * EMOJI_ROWS).apply { topMargin = dp(4) }
+        emojiScroll.layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, dp(scaled(44)) * emojiRows).apply { topMargin = dp(4) }
         emojiScroll.scrollTo(0, 0)
     }
 
@@ -373,6 +376,9 @@ class KeyBar(private val context: Context, private val host: Host) {
 
         private val SYMBOL_PAGES = listOf("1234567890", "!?@#()-'\":", "~/&*+=%^_;")
         private const val EMOJI_COLUMNS = 8
-        private const val EMOJI_ROWS = 3
+        /** 이모지 판에 한 번에 보이는 줄 수. 나머지는 스크롤한다. */
+        const val MIN_EMOJI_ROWS = 1
+        const val MAX_EMOJI_ROWS = 5
+        const val DEFAULT_EMOJI_ROWS = 3
     }
 }

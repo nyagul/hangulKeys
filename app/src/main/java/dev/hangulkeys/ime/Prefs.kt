@@ -20,6 +20,8 @@ class Prefs(context: Context) {
     /** 화면 키 줄 높이(%). 범위를 벗어난 값은 잘라낸다. */
     val barHeightPercent: Int
         get() = sp.getInt("bar_height", 100).coerceIn(KeyBar.MIN_HEIGHT_PERCENT, KeyBar.MAX_HEIGHT_PERCENT)
+    val emojiRows: Int
+        get() = sp.getInt("emoji_rows", KeyBar.DEFAULT_EMOJI_ROWS).coerceIn(KeyBar.MIN_EMOJI_ROWS, KeyBar.MAX_EMOJI_ROWS)
     val numPad: Boolean get() = sp.getBoolean("num_pad", true)
     /** 화면 키 줄에 둘 키. 고른 것만 정해진 순서대로 돌려준다. */
     val barKeys: List<String>
