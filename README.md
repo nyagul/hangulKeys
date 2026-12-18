@@ -20,7 +20,16 @@
 ## 요구 사항
 
 - Android 8.0 (API 26) 이상
-- 물리 키보드가 달린 기기. 실제 기기 확인은 Q25(Android 14)에서 했습니다.
+- 물리 키보드가 달린 기기. Q25, P26 모델에서 검증했습니다.
+
+## 내려받기
+
+빌드하지 않고 바로 설치하려면 APK를 내려받습니다.
+
+- **[hangulkeys.apk 내려받기](https://github.com/nyagul/hangulKeys/releases/latest/download/hangulkeys.apk)** (최신 버전)
+- 이전 버전과 변경 내용: [릴리스 목록](https://github.com/nyagul/hangulKeys/releases)
+
+폰에서 내려받은 파일을 열어 설치합니다. "출처를 알 수 없는 앱" 설치 허용을 묻는 창이 나오면 허용해야 합니다. 이 APK는 디버그 키로 서명한 빌드입니다.
 
 ## 빌드와 설치
 
