@@ -102,3 +102,13 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - 단모음 자판에서 같은 자음이 이어지는 낱말은 두 번째 자음을 늦게 눌러야 합니다.
 - 이모지는 자주 쓰는 510개만 들어 있습니다.
 - 화면 키 줄의 키 순서는 바꿀 수 없습니다.
+
+## AI 사용 표기
+
+이 프로젝트의 코드와 문서는 AI 도구(Anthropic Claude)의 도움을 받아 작성했습니다. 요구 사항 정의, 동작 설계, 실제 기기 확인과 수정 방향 결정은 사람이 했습니다.
+
+## 라이선스
+
+Copyright 2026 nyagul
+
+[Apache License 2.0](LICENSE)으로 배포합니다. 저작권 표시는 [NOTICE](NOTICE)에 있습니다.
