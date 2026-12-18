@@ -1,5 +1,7 @@
 package dev.hangulkeys.ime
 
+import android.content.SharedPreferences
+import android.os.Build
 import android.inputmethodservice.InputMethodService
 import android.media.AudioManager
 import android.os.Handler
@@ -43,9 +45,24 @@ class HangulKeysService : InputMethodService(), KeyBar.Host {
     private val handler = Handler(Looper.getMainLooper())
     private val expireTouch = Runnable { if (touch.expire(SystemClock.uptimeMillis())) refreshBar() }
 
+    /** 설정 화면에서 값을 바꾸면 입력란을 다시 누르지 않아도 바로 반영한다. 최근 이모지 저장은 설정 변경이 아니다. */
+    private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key != "recent_emojis") {
+            applyPrefs()
+            syncBarVisibility()
+            refreshBar()
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         prefs = Prefs(this)
+        prefs.register(prefsListener)
+    }
+
+    override fun onDestroy() {
+        prefs.unregister(prefsListener)
+        super.onDestroy()
     }
 
     // ---- 화면 키 줄 ----
@@ -66,6 +83,20 @@ class HangulKeysService : InputMethodService(), KeyBar.Host {
     }
 
     override fun onShowInputRequested(flags: Int, configChange: Boolean): Boolean = onEvaluateInputViewShown()
+
+    /**
+     * 이미 떠 있는 키 줄은 시스템이 알아서 내리지 않는다. 보여야 하는지를 다시 따져 내리거나 올린다.
+     * 숫자 입력란에서는 키 줄 표시를 꺼도 숫자 키패드를 보여 준다.
+     */
+    private fun syncBarVisibility() {
+        val wanted = prefs.showBar || (numberMode && prefs.numPad)
+        if (!wanted) {
+            if (isInputViewShown) requestHideSelf(0)
+        } else if (!isInputViewShown && currentInputStarted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            requestShowSelf(0)
+        }
+        bar?.setField(numberMode && prefs.numPad, phoneField)
+    }
 
     override fun onEvaluateFullscreenMode(): Boolean = false
 
@@ -91,6 +122,8 @@ class HangulKeysService : InputMethodService(), KeyBar.Host {
         super.onStartInputView(info, restarting)
         bar?.setField(numberMode && prefs.numPad, phoneField)
         refreshBar()
+        // 떠 있는 채로 다른 입력란으로 옮겨 왔는데 여기서는 보일 필요가 없으면 내린다.
+        if (!onEvaluateInputViewShown()) requestHideSelf(0)
     }
 
     override fun onFinishInput() {
@@ -142,10 +175,11 @@ class HangulKeysService : InputMethodService(), KeyBar.Host {
         val keys = prefs.barKeys
         val height = prefs.barHeightPercent
         val rows = prefs.emojiRows
-        val signature = "$useKorean/$mark/$dot/$keys/$height/$rows"
+        val theme = prefs.theme
+        val signature = "$useKorean/$mark/$dot/$keys/$height/$rows/${theme.id}"
         if (signature == barSignature) return
         barSignature = signature
-        b.update(useKorean, mark, dot, keys, height, rows)
+        b.update(useKorean, mark, dot, keys, height, rows, theme)
     }
 
     /** 영문 모드에서 다음 글자가 자동으로 대문자가 될 자리인지. */

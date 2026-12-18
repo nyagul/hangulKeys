@@ -8,6 +8,10 @@ import androidx.preference.PreferenceManager
 class Prefs(context: Context) {
     private val sp: SharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
 
+    /** 설정이 바뀔 때 알림을 받는다. 리스너는 약한 참조로 잡히므로 부르는 쪽에서 들고 있어야 한다. */
+    fun register(listener: SharedPreferences.OnSharedPreferenceChangeListener) = sp.registerOnSharedPreferenceChangeListener(listener)
+    fun unregister(listener: SharedPreferences.OnSharedPreferenceChangeListener) = sp.unregisterOnSharedPreferenceChangeListener(listener)
+
     val danmoeum: Boolean get() = sp.getString("layout", "dubeolsik") == "danmoeum"
     val doubleTapMs: Long get() = sp.getString("double_tap_ms", "400")?.toLongOrNull() ?: 400L
     val longPressDouble: Boolean get() = sp.getBoolean("longpress_double", false)
@@ -17,6 +21,8 @@ class Prefs(context: Context) {
     val autoCap: Boolean get() = sp.getBoolean("auto_cap", true)
 
     val showBar: Boolean get() = sp.getBoolean("show_bar", true)
+    /** 화면 키 줄의 색 조합. 모르는 값이면 기본 테마. */
+    val theme: Theme get() = Theme.byId(sp.getString("theme", Theme.DEFAULT_ID))
     /** 화면 키 줄 높이(%). 범위를 벗어난 값은 잘라낸다. */
     val barHeightPercent: Int
         get() = sp.getInt("bar_height", 100).coerceIn(KeyBar.MIN_HEIGHT_PERCENT, KeyBar.MAX_HEIGHT_PERCENT)

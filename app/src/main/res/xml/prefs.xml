@@ -19,6 +19,7 @@
 
     <PreferenceCategory app:title="화면 키 줄" app:iconSpaceReserved="false">
         <SwitchPreferenceCompat app:key="show_bar" app:title="화면 키 줄 표시" app:summary="한영, 쉬프트, 기호 키와 고른 키들을 화면 아래 한 줄에 둡니다. 터치 잠금 상태는 한영 키의 작은 점으로 표시합니다." app:defaultValue="true" app:iconSpaceReserved="false" />
+        <ListPreference app:key="theme" app:title="테마" app:defaultValue="teal" app:iconSpaceReserved="false" />
         <SeekBarPreference app:key="bar_height" app:title="키 줄 높이 (%)" app:summary="80%에서 120%까지 조절합니다. 숫자 키패드와 이모지 판에도 적용됩니다." app:min="80" android:max="120" app:seekBarIncrement="5" app:showSeekBarValue="true" app:defaultValue="100" app:iconSpaceReserved="false" />
         <SeekBarPreference app:key="emoji_rows" app:title="이모지 줄 수" app:summary="이모지 판에 한 번에 보이는 줄 수입니다. 나머지는 위아래로 밀어서 봅니다." app:min="1" android:max="5" app:seekBarIncrement="1" app:showSeekBarValue="true" app:defaultValue="3" app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat app:key="num_pad" app:title="숫자 입력란에서 숫자 키패드 표시" app:defaultValue="true" app:iconSpaceReserved="false" />

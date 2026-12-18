@@ -39,9 +39,11 @@ class KeyBar(private val context: Context, private val host: Host) {
         fun onBarFeedback(view: View)
     }
 
+    private var theme: Theme = Theme.byId(null)
+
     val root: LinearLayout = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        setBackgroundColor(COLOR_BG)
+        setBackgroundColor(theme.bg)
     }
     private val emojiPanel = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val emojiHeader = LinearLayout(context).apply {
@@ -108,13 +110,15 @@ class KeyBar(private val context: Context, private val host: Host) {
         rebuild()
     }
 
-    /** [shift]는 SHIFT_OFF, SHIFT_ONCE(한 글자 또는 자동 대문자), SHIFT_LOCK. [touchDot]은 DOT_NONE, DOT_LOCK, DOT_CURSOR 중 하나. [extraKeys]는 "emoji" 또는 입력할 문자. */
-    fun update(korean: Boolean, shift: Int, touchDot: Int, extraKeys: List<String>, heightPercent: Int, emojiRows: Int) {
+    /** [shift]는 SHIFT_OFF, SHIFT_ONCE(한 글자 또는 자동 대문자), SHIFT_LOCK. [touchDot]은 DOT_NONE, DOT_LOCK, DOT_CURSOR 중 하나. [extraKeys]는 "emoji" 또는 입력할 문자. [theme]은 색 조합. */
+    fun update(korean: Boolean, shift: Int, touchDot: Int, extraKeys: List<String>, heightPercent: Int, emojiRows: Int, theme: Theme) {
         val pct = heightPercent.coerceIn(MIN_HEIGHT_PERCENT, MAX_HEIGHT_PERCENT)
         val rows = emojiRows.coerceIn(MIN_EMOJI_ROWS, MAX_EMOJI_ROWS)
-        if (pct != this.heightPercent || rows != this.emojiRows) {
+        if (pct != this.heightPercent || rows != this.emojiRows || theme != this.theme) {
             this.heightPercent = pct
             this.emojiRows = rows
+            this.theme = theme
+            root.setBackgroundColor(theme.bg)
             buildEmojiPanel()
         }
         this.korean = korean
@@ -164,13 +168,13 @@ class KeyBar(private val context: Context, private val host: Host) {
         val headerHeight = dp(scaled(34))
         emojiHeader.removeAllViews()
         emojiTabs.removeAllViews()
-        val searchKey = key("검색", if (searching) COLOR_ACCENT else COLOR_KEY, if (searching) COLOR_ON_ACCENT else COLOR_TEXT, 13f) {
+        val searchKey = key("검색", if (searching) theme.accent else theme.key, if (searching) theme.onAccent else theme.text, 13f) {
             setSearching(!searching)
         }
         emojiHeader.addView(searchKey, LinearLayout.LayoutParams(dp(scaled(56)), headerHeight).apply { marginEnd = dp(6) })
         if (searching) {
             val empty = query.isEmpty()
-            val box = key(if (empty) "글자 키로 검색어를 입력하세요" else query, COLOR_KEY, if (empty) COLOR_SHIFT_OFF else COLOR_TEXT, 14f) {}
+            val box = key(if (empty) "글자 키로 검색어를 입력하세요" else query, theme.key, if (empty) theme.muted else theme.text, 14f) {}
             box.isClickable = false
             box.gravity = Gravity.CENTER_VERTICAL
             box.setPadding(dp(12), 0, dp(12), 0)
@@ -179,7 +183,7 @@ class KeyBar(private val context: Context, private val host: Host) {
             val names = listOf("최근") + emojiData.categories.map { it.name }
             names.forEachIndexed { i, name ->
                 val on = i == emojiTab
-                val chip = key(name, if (on) COLOR_ACCENT else COLOR_KEY, if (on) COLOR_ON_ACCENT else COLOR_TEXT, 13f) {
+                val chip = key(name, if (on) theme.accent else theme.key, if (on) theme.onAccent else theme.text, 13f) {
                     emojiTab = i
                     buildEmojiPanel()
                 }
@@ -201,14 +205,14 @@ class KeyBar(private val context: Context, private val host: Host) {
                 searching -> "예: 웃음, 하트, 밥, 축하"
                 else -> "최근에 쓴 이모지가 없습니다"
             }
-            val note = key(message, COLOR_BG, COLOR_SHIFT_OFF, 13f) {}
+            val note = key(message, theme.bg, theme.muted, 13f) {}
             note.isClickable = false
             val lp = GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(0, EMOJI_COLUMNS, 1f))
             lp.width = 0
             lp.height = dp(scaled(44))
             emojiGrid.addView(note, lp)
         } else {
-            for (e in list) emojiGrid.addView(key(e, COLOR_BG, COLOR_TEXT, 22f) { host.onBarEmoji(e) }, gridParams(scaled(44), 0))
+            for (e in list) emojiGrid.addView(key(e, theme.bg, theme.text, 22f) { host.onBarEmoji(e) }, gridParams(scaled(44), 0))
             // 마지막 줄이 덜 차도 칸 너비가 늘어나지 않게 빈 칸으로 채운다.
             val fill = (EMOJI_COLUMNS - list.size % EMOJI_COLUMNS) % EMOJI_COLUMNS
             repeat(fill) { emojiGrid.addView(View(context), gridParams(scaled(44), 0)) }
@@ -222,38 +226,36 @@ class KeyBar(private val context: Context, private val host: Host) {
 
     private fun buildMainRow() {
         row.removeAllViews()
-        val lang = key(if (korean) "한" else "A", COLOR_KEY, COLOR_ACCENT, 18f) { host.onBarToggleLang() }
+        val lang = key(if (korean) "한" else "A", theme.key, theme.accent, 18f) { host.onBarToggleLang() }
         val dotColor = when (touchDot) {
-            DOT_LOCK -> COLOR_LOCK_FG
-            DOT_CURSOR -> COLOR_ACCENT
+            DOT_LOCK -> theme.lock
+            DOT_CURSOR -> theme.accent
             else -> 0
         }
-        if (dotColor != 0) lang.background = withDot(COLOR_KEY, dotColor)
+        if (dotColor != 0) lang.background = withDot(theme.key, dotColor)
         row.addView(lang, flexible())
-        // 쉬프트 키는 모양과 크기를 바꾸지 않고, 아래 막대 색으로만 상태를 알린다.
-        val shiftKey = key("⇧", COLOR_KEY, COLOR_TEXT, 15f) { host.onBarToggleShift() }
-        shiftKey.background = withBar(
-            COLOR_KEY,
-            when (shift) {
-                SHIFT_LOCK -> COLOR_SHIFT_LOCK
-                SHIFT_ONCE -> COLOR_ACCENT
-                else -> COLOR_SHIFT_OFF
-            },
-        )
+        // 쉬프트 키는 모양과 크기를 바꾸지 않고 색으로만 상태를 알린다. 켜지면 화살표도 막대와 같은 색이 된다.
+        val shiftMark = when (shift) {
+            SHIFT_LOCK -> theme.shiftLock
+            SHIFT_ONCE -> theme.shiftOnce
+            else -> theme.muted
+        }
+        val shiftKey = key("⇧", theme.key, if (shift == SHIFT_OFF) theme.text else shiftMark, 15f) { host.onBarToggleShift() }
+        shiftKey.background = withBar(theme.key, shiftMark)
         shiftKey.setPadding(0, 0, 0, dp(scaled(8)))
         row.addView(shiftKey, flexible())
-        row.addView(key("!#1", COLOR_KEY, COLOR_TEXT, 14f) { symPage = 1; emojiOpen = false; rebuild() }, flexible())
+        row.addView(key("!#1", theme.key, theme.text, 14f) { symPage = 1; emojiOpen = false; rebuild() }, flexible())
         for (k in extraKeys) {
             if (k == KEY_EMOJI) {
                 row.addView(
-                    key("☺\uFE0E", if (emojiOpen) COLOR_ACCENT else COLOR_KEY, if (emojiOpen) COLOR_ON_ACCENT else COLOR_TEXT, 22f) {
+                    key("☺\uFE0E", if (emojiOpen) theme.accent else theme.key, if (emojiOpen) theme.onAccent else theme.text, 22f) {
                         emojiOpen = !emojiOpen
                         rebuild()
                     },
                     flexible(),
                 )
             } else {
-                row.addView(key(k, COLOR_KEY, COLOR_TEXT, 20f) { host.onBarText(k) }, flexible())
+                row.addView(key(k, theme.key, theme.text, 20f) { host.onBarText(k) }, flexible())
             }
         }
     }
@@ -296,13 +298,13 @@ class KeyBar(private val context: Context, private val host: Host) {
 
     private fun buildSymbolRow() {
         row.removeAllViews()
-        row.addView(key("$symPage/${SYMBOL_PAGES.size}", COLOR_ACCENT, COLOR_ON_ACCENT, 14f) {
+        row.addView(key("$symPage/${SYMBOL_PAGES.size}", theme.accent, theme.onAccent, 14f) {
             symPage = (symPage + 1) % (SYMBOL_PAGES.size + 1)
             rebuild()
         }, flexible())
         for (c in SYMBOL_PAGES[symPage - 1]) {
             val s = c.toString()
-            row.addView(key(s, COLOR_KEY, COLOR_TEXT, 19f) { host.onBarText(s) }, flexible())
+            row.addView(key(s, theme.key, theme.text, 19f) { host.onBarText(s) }, flexible())
         }
     }
 
@@ -310,9 +312,9 @@ class KeyBar(private val context: Context, private val host: Host) {
         numPad.removeAllViews()
         val extra = if (phoneField) "-" else "."
         for (s in listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", extra, "0")) {
-            numPad.addView(key(s, COLOR_KEY, COLOR_TEXT, 22f) { host.onBarText(s) }, gridParams(scaled(KEY_HEIGHT), 3))
+            numPad.addView(key(s, theme.key, theme.text, 22f) { host.onBarText(s) }, gridParams(scaled(KEY_HEIGHT), 3))
         }
-        numPad.addView(key("⌫", COLOR_KEY_ALT, COLOR_TEXT, 22f) { host.onBarBackspace() }, gridParams(scaled(KEY_HEIGHT), 3))
+        numPad.addView(key("⌫", theme.keyAlt, theme.text, 22f) { host.onBarBackspace() }, gridParams(scaled(KEY_HEIGHT), 3))
     }
 
     private fun key(label: String, bg: Int, fg: Int, sizeSp: Float, onClick: () -> Unit): TextView =
@@ -350,15 +352,6 @@ class KeyBar(private val context: Context, private val host: Host) {
     private fun dp(v: Int): Int = (v * context.resources.displayMetrics.density + 0.5f).toInt()
 
     companion object {
-        const val COLOR_BG = 0xFF14171A.toInt()
-        const val COLOR_KEY = 0xFF2A3037.toInt()
-        const val COLOR_KEY_ALT = 0xFF3B424A.toInt()
-        const val COLOR_TEXT = 0xFFEEF1F3.toInt()
-        const val COLOR_ACCENT = 0xFF5EEAD4.toInt()
-        const val COLOR_ON_ACCENT = 0xFF0B1F1D.toInt()
-        const val COLOR_LOCK_FG = 0xFFFCD34D.toInt()
-        const val COLOR_SHIFT_OFF = 0xFF7D848B.toInt()
-        const val COLOR_SHIFT_LOCK = 0xFF4F9DFF.toInt()
         const val SHIFT_OFF = 0
         const val SHIFT_ONCE = 1
         const val SHIFT_LOCK = 2
